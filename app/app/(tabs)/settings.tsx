@@ -1,0 +1,113 @@
+import { SeekerConnectButton } from '@solana-mobile/seeker-connect-react-native'
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { ScrollView, Text, View } from 'react-native'
+import { useSeekerWallet } from '@/components/seeker-wallet-provider'
+import { Button, Card } from '@/components/ui'
+import { appStyles } from '@/constants/app-styles'
+import { useWalletSync } from '@/features/watchlist/use-wallet-sync'
+import { useWatchlist } from '@/features/watchlist/watchlist-provider'
+import { alertsEnabled, checkNow, enableAlerts } from '@/lib/background'
+import { storage } from '@/lib/storage'
+import { ellipsify } from '@/utils/ellipsify'
+
+function WalletCard() {
+  const { account, connect, disconnect } = useSeekerWallet()
+  const { watchlist } = useWatchlist()
+  const sync = useWalletSync()
+  const [status, setStatus] = useState<string | null>(null)
+  return (
+    <Card>
+      <Text style={appStyles.h2}>Wallet</Text>
+      <Text style={appStyles.muted}>
+        Sign a message with your wallet to save your watchlist and load it on another phone. Signing is free: no
+        transaction, no funds needed.
+      </Text>
+      {account ? (
+        <View style={appStyles.stack}>
+          <Text style={appStyles.text}>Connected: {ellipsify(account.address, 6)}</Text>
+          <Button
+            title={`Sign & save watchlist (${watchlist.mints.length})`}
+            onPress={async () => setStatus(await sync.save())}
+            testID="save-watchlist"
+          />
+          <Button
+            ghost
+            title="Sign & load watchlist"
+            onPress={async () => setStatus(await sync.load())}
+            testID="load-watchlist"
+          />
+          <Button ghost title="Disconnect" onPress={() => disconnect()} />
+        </View>
+      ) : (
+        <SeekerConnectButton
+          enabled
+          theme="dark"
+          onPress={() => connect().catch((e) => setStatus(String(e?.message ?? e)))}
+          style={{ height: 56 }}
+          testID="connect-with-seeker"
+        />
+      )}
+      {status ? <Text style={[appStyles.muted, appStyles.textSuccess]}>{status}</Text> : null}
+    </Card>
+  )
+}
+
+function AlertsCard() {
+  const on = useQuery({ queryKey: ['alerts-enabled'], queryFn: alertsEnabled })
+  const last = useQuery({ queryKey: ['last-run'], queryFn: storage.getLastRun })
+  return (
+    <Card>
+      <Text style={appStyles.h2}>Alerts</Text>
+      <Text style={appStyles.muted}>
+        About every 15 minutes the phone checks your followed tokens and notifies you when one migrates or its 1-hour
+        volume crosses your alert. Android may delay checks to save battery.
+      </Text>
+      {on.data ? (
+        <Text style={[appStyles.text, appStyles.textSuccess]}>Background alerts are on</Text>
+      ) : (
+        <Button
+          title="Turn on alerts"
+          onPress={async () => {
+            if (!(await enableAlerts())) throw new Error('Notifications are blocked: allow them in Android settings')
+            await on.refetch()
+          }}
+        />
+      )}
+      <Button
+        ghost
+        title="Check now"
+        onPress={async () => {
+          await checkNow()
+          await last.refetch()
+        }}
+      />
+      {last.data ? (
+        <Text style={appStyles.muted}>
+          Last check {new Date(last.data.at).toLocaleTimeString()} ·{' '}
+          {last.data.ok ? `${last.data.alerts} alert(s)` : 'failed (no connection?)'}
+        </Text>
+      ) : null}
+    </Card>
+  )
+}
+
+export default function SettingsScreen() {
+  return (
+    <ScrollView contentContainerStyle={appStyles.scroll}>
+      <WalletCard />
+      <AlertsCard />
+      <Card>
+        <Text style={appStyles.h2}>About the data</Text>
+        <Text style={appStyles.muted}>
+          Launches, block-0 buying and migrations: Jotaxiom&apos;s recorder of the pump.fun program on Solana mainnet.
+          Pools, prices, volume and liquidity: CoinGecko onchain API, fetched by our server (no API key in this app).
+          Facts, not financial advice.
+        </Text>
+        <Text style={[appStyles.muted, { fontSize: 11 }]}>
+          Market data provided by CoinGecko · coingecko.com/en/api
+        </Text>
+      </Card>
+    </ScrollView>
+  )
+}

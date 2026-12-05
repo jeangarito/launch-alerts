@@ -1,0 +1,96 @@
+name: Android APK
+
+# Builds an installable release APK on GitHub's runners (they have the Android SDK).
+#   - every push to main and every pull request: tests + APK as a workflow artifact
+#   - a tag like v0.1.0: same, plus a GitHub Release with the APK attached (the link the README points to)
+# No secrets are needed: the app holds no API key (CoinGecko is called by our server), and the APK is signed with the
+# React Native debug key, which is fine for side-loading and judging. A dApp Store build needs our own release key later.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  server-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'fastapi==0.165.0' 'httpx==0.29.0' 'solders==0.29.0'
+      - run: python -m unittest discover -s tests -v
+
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: npm ci
+      - name: Typecheck, lint, format, tests
+        run: |
+          npx tsc --noEmit
+          npm run lint:check
+          npm run format:check
+          npm test
+
+      - name: Generate the native Android project
+        run: npx expo prebuild -p android --no-install
+        env:
+          CI: '1'
+
+      - name: Build release APK
+        working-directory: app/android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+
+      - name: Name the APK
+        id: apk
+        run: |
+          VERSION="${GITHUB_REF_NAME//\//-}"
+          OUT="launch-alerts-${VERSION}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$OUT"
+          sha256sum "$OUT" | tee "$OUT.sha256"
+          echo "file=app/$OUT" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launch-alerts-apk
+          path: |
+            ${{ steps.apk.outputs.file }}
+            ${{ steps.apk.outputs.file }}.sha256
+
+      - name: Attach to a GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --title "Launch Alerts $GITHUB_REF_NAME" --notes "Installable APK for Android / Solana Seeker. Side-load it: open the file on the phone and allow installing from this source."
+          gh release upload "$GITHUB_REF_NAME" "${{ steps.apk.outputs.file }}" "${{ steps.apk.outputs.file }}.sha256" --clobber
