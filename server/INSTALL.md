@@ -1,6 +1,6 @@
-# Launch Alerts routes: install on the Jotaxiom API (Hetzner)
+# Launch Alerts routes: install on the Jotaxiom API
 
-For Hack 1 (review) and Pascal (install). Nothing here touches the recorder, the Oracle server, the daily survival job or `/v1/token`.
+For whoever reviews and installs it on the API server. Nothing here touches the recorder, the daily survival job or `/v1/token`.
 
 ## What it adds
 A Python package `launch_alerts` next to `launch_risk`, mounted in `build_app()` with one `include_router` line. New **free** routes:
@@ -30,7 +30,7 @@ curl -s http://127.0.0.1:8080/v1/alerts/health
 ```
 `install.sh --restart` does the restart itself; `install.sh --uninstall` removes the hook, the package and the drop-in (backup of `paid_api.py` kept as `paid_api.py.bak-alerts`).
 
-### Things Hack 1 should check (I could not see the server)
+### Things to check on the server before installing
 1. **Hook anchor:** the installer inserts the hook just before the line `    app.state.store = store` in `build_app()`. If pkg_fee changes that line, add these lines by hand instead:
    ```python
    # launch-alerts (free /v1/alerts routes)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the Launch Alerts routes (/v1/alerts/*) into the existing Jotaxiom launch API on the Hetzner server.
+# Installs the Launch Alerts routes (/v1/alerts/*) into the existing Jotaxiom launch API on the API server.
 # Run as user axiom from the folder that holds this script:   bash install.sh            (install, no restart)
 #                                                             bash install.sh --restart  (install + restart launch-api once)
 #                                                             bash install.sh --uninstall
