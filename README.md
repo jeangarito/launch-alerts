@@ -8,7 +8,7 @@ Built for the CoinGecko × Superteam **"Long Tail"** hackathon, track **Seeker m
 
 > Paper only: the app never sends a transaction and never touches funds. The wallet signs a readable text message to save your watchlist, nothing else. Facts, not financial advice.
 
-- **APK:** _link to the GitHub Release goes here once the first tag is built_ (`v0.1.0`)
+- **APK:** [Release v0.1.0](https://github.com/jeangarito/launch-alerts/releases/tag/v0.1.0) (`launch-alerts-v0.1.0.apk`)
 - **Demo video (≤ 3 min):** _link goes here_
 - **Backend:** `https://5.222.6.238.sslip.io/v1/alerts/health`
 
@@ -59,7 +59,7 @@ npm install
 npm test                        # 23 tests, no network, no wallet
 npm run android                 # build, install and start on a device/emulator
 ```
-No Android SDK? Push a tag `v*` and GitHub Actions builds the APK and attaches it to a Release (see `.github/workflows/android.yml`).
+No Android SDK? Push to `main` and GitHub Actions builds the APK and publishes it to the Release `v<version>` (version from `app/app.json`) (see `.github/workflows/android.yml`).
 
 ### Backend
 The routes mount on the Jotaxiom launch API (FastAPI) with one line; see [`server/INSTALL.md`](server/INSTALL.md).
