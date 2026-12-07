@@ -27,7 +27,8 @@ class Unavailable(Exception):
 class CoinGecko:
     def __init__(self, key=None, plan=None, per_minute=None, per_day=None, opener=None, clock=time.time):
         self.key = key if key is not None else os.environ.get('COINGECKO_API_KEY', '')
-        self.base, self.header = PLANS[plan or os.environ.get('COINGECKO_PLAN', 'pro')]
+        plan = (plan or os.environ.get('COINGECKO_PLAN') or 'pro').strip().lower()
+        self.base, self.header = PLANS.get(plan, PLANS['pro'])   # unknown value: fall back to 'pro', never crash the API at startup
         self.per_minute = int(per_minute or os.environ.get('ALERTS_CG_PER_MINUTE', 30))
         self.per_day = int(per_day or os.environ.get('ALERTS_CG_PER_DAY', 2000))
         self.opener, self.clock = opener or urllib.request.urlopen, clock

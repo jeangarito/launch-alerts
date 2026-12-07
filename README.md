@@ -66,7 +66,7 @@ The routes mount on the Jotaxiom launch API (FastAPI) with one line; see [`serve
 ```bash
 cd server
 pip install fastapi httpx solders
-python -m unittest discover -s tests      # 22 tests, no network, no keys
+python -m unittest discover -s tests      # 24 tests, no network, no keys
 ```
 Set `COINGECKO_API_KEY` (and `COINGECKO_PLAN=demo` for a free Demo key) **in the server environment only**. Never commit a key.
 

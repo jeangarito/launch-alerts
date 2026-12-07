@@ -15,7 +15,7 @@ other free routes, never in the paid /v1/token. Every response that carries Coin
 Env: COINGECKO_API_KEY (never printed), COINGECKO_PLAN (pro|demo), ALERTS_CG_PER_MINUTE (30), ALERTS_CG_PER_DAY (2000),
      ALERTS_DB (alerts.sqlite), SURVIVAL_DIR (same as the /survival page).
 """
-import os, re
+import os, re, threading, time
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 from .coingecko import ATTRIBUTION, TF, CoinGecko, Unavailable
@@ -24,6 +24,8 @@ from .watchlist import Rejected, Watchlists
 
 MINT_RX = re.compile(r'^[1-9A-HJ-NP-Za-km-z]{32,44}$')
 MAX_MINTS = 25
+HOUR_STEPS = (1, 3, 6, 12, 24, 48)   # /migrations windows; any 'hours' is rounded up to one of these, so few distinct queries
+MIGRATIONS_TTL = 45                  # seconds: one creators.sqlite query (made under the live store's lock) serves every phone
 
 
 class SignedMessage(BaseModel):
@@ -41,11 +43,19 @@ def make_router(store, cg=None, watchlists=None, survival_path=None):
     def health():
         return {'ok': True, 'coingecko': cg.usage(), 'survival_context': surv.context() is not None}
 
+    mig_cache, mig_lock = {}, threading.Lock()
+
     @r.get('/migrations')
     def migrations(hours: float = 6, limit: int = 50):
-        """Free: pump.fun tokens that migrated to PumpSwap recently (our recorder), with block-0 buying. No CoinGecko data."""
-        rows = recent_migrations(store, max(0.25, min(hours, 48.0)), max(1, min(limit, 100)))
-        return {'tokens': rows, 'context': surv.context()}
+        """Free: pump.fun tokens that migrated to PumpSwap recently (our recorder), with block-0 buying. No CoinGecko data.
+        Cached MIGRATIONS_TTL s per window: the creators.sqlite query runs under the live listener's lock, so it must stay rare."""
+        h = next((x for x in HOUR_STEPS if x >= hours), HOUR_STEPS[-1])
+        with mig_lock:                                    # concurrent requests wait for one query instead of each running it
+            hit = mig_cache.get(h)
+            if not hit or hit[0] <= time.time():
+                hit = (time.time() + MIGRATIONS_TTL, recent_migrations(store, h, 100))
+                mig_cache[h] = hit
+        return {'tokens': hit[1][:max(1, min(limit, 100))], 'hours': h, 'context': surv.context()}
 
     @r.get('/tokens')
     def tokens(mints: str = Query(..., max_length=MAX_MINTS * 45)):

@@ -93,6 +93,10 @@ class TestCoinGecko(unittest.TestCase):
         with self.assertRaises(Unavailable): cg.ohlcv(POOL)
         self.assertEqual(len(op.calls), 1)
 
+    def test_unknown_plan_falls_back_to_pro(self):
+        cg = CoinGecko('test-key', 'Pro ', opener=FakeOpener({})); self.assertIn('pro-api', cg.base)
+        cg = CoinGecko('test-key', 'nonsense', opener=FakeOpener({})); self.assertIn('pro-api', cg.base)
+
     def test_usage_never_shows_the_key(self):
         cg = CoinGecko('test-key', 'pro', opener=FakeOpener({}))
         self.assertNotIn('test-key', json.dumps(cg.usage()))
@@ -207,6 +211,18 @@ class TestRoutes(unittest.TestCase):
         r = self.c.get(f'/v1/alerts/ohlcv/{POOL}', params={'tf': 'hour'}); self.assertEqual(r.status_code, 200)
         self.assertEqual(len(r.json()['candles']), 2)
         self.assertEqual(self.c.get(f'/v1/alerts/ohlcv/{POOL}', params={'tf': 'week'}).status_code, 400)
+
+    def test_migrations_cached_one_query(self):
+        import launch_alerts.router as R
+        calls = []; real = R.recent_migrations
+        R.recent_migrations = lambda *a, **k: calls.append(a[1:]) or real(*a, **k)
+        try:
+            for h in (2, 3, 2.5, 3):
+                j = self.c.get('/v1/alerts/migrations', params={'hours': h, 'limit': 1}).json(); self.assertEqual(j['hours'], 3); self.assertLessEqual(len(j['tokens']), 1)
+            self.c.get('/v1/alerts/migrations', params={'hours': 100})
+        finally:
+            R.recent_migrations = real
+        self.assertEqual(calls, [(3, 100), (48, 100)])
 
     def test_migrations_and_health(self):
         j = self.c.get('/v1/alerts/migrations').json(); self.assertEqual(j['tokens'][0]['mint'], MINT)
