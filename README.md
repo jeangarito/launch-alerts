@@ -18,7 +18,7 @@ Built for the CoinGecko × Superteam **"Long Tail"** hackathon, track **Seeker m
 
 ## What it does
 1. **Just migrated:** pump.fun tokens that left the bonding curve for PumpSwap in the last hours, each with its block-0 badge (none / 0-5% / 5-15% / 15%+ of the supply bought by other wallets in the creation block).
-2. **Token screen:** one plain sentence about the launch ("Other wallets bought 22.5% of the supply in the very first block… of migrated tokens like this, 1.8% still traded $1,000+ a day 7 days after migrating, vs 7.8% with no sniping"), then the CoinGecko pool: liquidity, 1 h / 24 h volume, price change, trades, buyers vs sellers, and a volume chart (6 h / 2 days / 30 days).
+2. **Token screen:** one plain sentence about the launch ("Other wallets bought 22.5% of the supply in the very first block… of migrated tokens like this, 1.9% still traded $1,000+ a day 7 days after migrating, vs 6.8% with no block-0 sniping"), then the CoinGecko pool: liquidity, 1 h / 24 h volume, price change, trades, buyers vs sellers, and a volume chart (6 h / 2 days / 30 days).
 3. **Follow & alert:** pick an alert level ($1k, $10k, $50k, $250k of 1-hour volume). About every 15 minutes the phone checks in the background and shows a local notification when a followed token migrates or crosses your level. Tapping it opens the token.
 4. **Wallet:** connect with **Mobile Wallet Adapter / Seeker Connect** and **sign a message** to save the watchlist under your wallet, then load it on another phone with another signature. No transaction, no fees, no funds needed (works with an empty Phantom or Solflare wallet).
 
@@ -34,7 +34,7 @@ The app **never holds a CoinGecko key**. It calls our backend (`server/`, free r
 
 - **Migration detection** combines our recorder (the pump.fun Complete event) with CoinGecko: a token whose top pools include a `pumpswap` pool has migrated, even if it is older than our recorder's memory.
 - **Volume alerts** use the 1-hour USD volume of the token's PumpSwap pool (or its main pool before migration).
-- **Survival context** ("1.8% vs 7.8% still trading on day 7") comes from our Launch Survival study, which measures daily pool volume with CoinGecko OHLCV.
+- **Survival context** (e.g. "1.9% vs 6.8% still trading on day 7"; live numbers, recomputed daily) comes from our Launch Survival study, which measures daily pool volume with CoinGecko OHLCV.
 - **Economical:** server-side cache (120 s per token, 300 s per chart), its own budget (30 calls/min, 2,000/day by default) so it never starves our other jobs, no retry loops on 429.
 - **Attribution:** "Market data provided by CoinGecko" under every block that shows CoinGecko data, plus an `attribution` field in every API response that carries it.
 
