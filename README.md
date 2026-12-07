@@ -20,7 +20,7 @@ Built for the CoinGecko × Superteam **"Long Tail"** hackathon, track **Seeker m
 1. **Just migrated:** pump.fun tokens that left the bonding curve for PumpSwap in the last hours, each with its block-0 badge (none / 0-5% / 5-15% / 15%+ of the supply bought by other wallets in the creation block).
 2. **Token screen:** one plain sentence about the launch ("Other wallets bought 22.5% of the supply in the very first block… of migrated tokens like this, 1.8% still traded $1,000+ a day 7 days after migrating, vs 7.8% with no sniping"), then the CoinGecko pool: liquidity, 1 h / 24 h volume, price change, trades, buyers vs sellers, and a volume chart (6 h / 2 days / 30 days).
 3. **Follow & alert:** pick an alert level ($1k, $10k, $50k, $250k of 1-hour volume). About every 15 minutes the phone checks in the background and shows a local notification when a followed token migrates or crosses your level. Tapping it opens the token.
-4. **Wallet:** connect with **Mobile Wallet Adapter / Seeker Connect** and **sign a message** to save the watchlist under your wallet, then load it on another phone with another signature. No transaction, no fees, no funds needed (works with an empty wallet or the MWA Fake Wallet).
+4. **Wallet:** connect with **Mobile Wallet Adapter / Seeker Connect** and **sign a message** to save the watchlist under your wallet, then load it on another phone with another signature. No transaction, no fees, no funds needed (works with an empty Phantom or Solflare wallet).
 
 Why only on a phone: alerts are only useful if they reach you when it happens, and the phone is where your Solana wallet already lives. The background check, the notification and the wallet signature all run on the device.
 
@@ -43,7 +43,7 @@ The app **never holds a CoinGecko key**. It calls our backend (`server/`, free r
 - **Wallet:** `@solana-mobile/seeker-connect-react-native` (Seeker Connect, over Mobile Wallet Adapter): the native **Connect with Seeker** button, authorization restored between launches, and **`signMessages`** to sign the watchlist message.
 - **Signed watchlist:** the wallet signs a plain-text message (`Launch Alerts: save my watchlist / Wallet / Tokens / Issued`). The server checks the ed25519 signature against the wallet address, rejects messages older than 10 minutes and replays. Format in [`server/launch_alerts/watchlist.py`](server/launch_alerts/watchlist.py) and [`app/features/watchlist/message.ts`](app/features/watchlist/message.ts).
 - **Phone-native features:** background task (`expo-background-task`, Android WorkManager) + local notifications (`expo-notifications`) with no push service or Firebase; deep link from a notification to the token screen (`launchalerts://`).
-- **Network:** the wallet session runs on devnet (only a message is signed). Token data is Solana mainnet (pump.fun program + CoinGecko onchain).
+- **Network:** Solana mainnet. The wallet only signs a text message (no transaction, no fees, an empty wallet works); token data is mainnet too (pump.fun program + CoinGecko onchain).
 
 ## Data from Solana (our recorder)
 A service of the Jotaxiom project listens to the **pump.fun program on Solana mainnet** (`logsSubscribe`) and decodes every Create, Trade and Complete (migration) event. From it the backend gives, per token: creator, creation time, **block-0 buying** (share of supply bought by other wallets in the slot of the first trade, when it came within 5 s of the creation; unknown if the recorder missed the creation, never a fake 0), curve type, and migration time.

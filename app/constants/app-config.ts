@@ -1,5 +1,5 @@
 import { DappIdentity } from '@solana-mobile/seeker-connect-react-native'
-import { createSolanaDevnet, SolanaCluster } from '@wallet-ui/react-native-kit'
+import { createSolanaMainnet, SolanaCluster } from '@wallet-ui/react-native-kit'
 
 export class AppConfig {
   /** Server that proxies CoinGecko (the CoinGecko key lives there, never in this app). Override with EXPO_PUBLIC_API_URL. */
@@ -7,8 +7,9 @@ export class AppConfig {
   /** Shown by the wallet when it asks the user to approve. Mobile Wallet Adapter needs an absolute https URI. */
   static identity: DappIdentity = { name: 'Launch Alerts', uri: 'https://5.222.6.238.sslip.io' }
   /**
-   * The wallet is only used to sign a plain-text message (save / load the watchlist). No transaction is ever sent, so devnet is
-   * enough and no funds are needed. Token data itself is Solana mainnet (pump.fun + CoinGecko onchain).
+   * The wallet is only used to sign a plain-text message (save / load the watchlist). No transaction is ever sent and no funds
+   * are needed. Mainnet because every wallet app supports it over Mobile Wallet Adapter (some refuse devnet), and the token
+   * data is mainnet too (pump.fun + CoinGecko onchain). Signing a message costs nothing and moves nothing.
    */
-  static networks: SolanaCluster[] = [createSolanaDevnet({ url: 'https://api.devnet.solana.com' })]
+  static networks: SolanaCluster[] = [createSolanaMainnet({ url: 'https://api.mainnet-beta.solana.com' })]
 }
