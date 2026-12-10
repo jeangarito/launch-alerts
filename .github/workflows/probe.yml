@@ -1,0 +1,37 @@
+name: API probe (read only)
+
+# Reads the public free endpoints of the backend and prints a summary. Changes nothing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Migrations
+        run: |
+          curl -sS --max-time 30 'https://5.222.6.238.sslip.io/v1/alerts/migrations?hours=6&limit=100' > m.json
+          python3 - <<'PY'
+          import json, time, collections
+          d = json.load(open('m.json')); t = d['tokens']; now = time.time()
+          def ts(s): return time.mktime(time.strptime(s, '%Y-%m-%dT%H:%M:%SZ')) - time.timezone if s else None
+          print('hours', d.get('hours'), 'count', len(t))
+          print('buckets', collections.Counter(x.get('block0_bucket') for x in t))
+          print('has created', sum(1 for x in t if x.get('created')), 'has symbol', sum(1 for x in t if x.get('symbol')))
+          prev = None; bad = 0
+          for x in t[:100]:
+              m = ts(x.get('migrated_at'))
+              if prev is not None and m is not None and m > prev: bad += 1
+              prev = m if m is not None else prev
+          print('out of order pairs', bad)
+          for x in t[:25]:
+              m = ts(x.get('migrated_at')); c = ts(x.get('created'))
+              print(x['mint'][:6], (x.get('symbol') or '')[:10].ljust(10), 'mig', x.get('migrated_at'), 'age_s', int(now - m) if m else None,
+                    'created', x.get('created'), 'b0', x.get('block0_others_pct'), x.get('block0_bucket'), 'sol', x.get('sol_curve'))
+          PY
+      - name: Health
+        run: curl -sS --max-time 30 https://5.222.6.238.sslip.io/v1/alerts/health; echo
