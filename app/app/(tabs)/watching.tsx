@@ -106,7 +106,9 @@ export default function WatchingScreen() {
         ListHeaderComponent={
           <View style={{ gap: 12, marginBottom: 12 }}>
             <AddToken />
-            {q.error && !q.data ? <ErrorBox error={q.error} onRetry={() => q.refetch()} /> : null}
+            {q.error && !q.data && watchlist.mints.length > 0 ? (
+              <ErrorBox error={q.error} onRetry={() => q.refetch()} />
+            ) : null}
           </View>
         }
         ListEmptyComponent={

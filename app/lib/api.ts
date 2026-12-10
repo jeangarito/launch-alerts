@@ -124,8 +124,12 @@ async function call<T>(path: string, init?: RequestInit, fetchImpl: Fetch = fetc
 export const api = {
   migrations: (hours = 6, f?: Fetch) =>
     call<MigrationsResponse>(`/v1/alerts/migrations?hours=${hours}&limit=50`, undefined, f),
-  tokens: (mints: string[], f?: Fetch) =>
-    call<TokensResponse>(`/v1/alerts/tokens?mints=${mints.map(encodeURIComponent).join(',')}`, undefined, f),
+  tokens: (mints: string[], f?: Fetch): Promise<TokensResponse> => {
+    const valid = mints.filter(isMint)
+    // An empty list is not an error: answer locally instead of asking the server for 0 tokens.
+    if (valid.length === 0) return Promise.resolve({ tokens: [], context: null, market_error: null, attribution: '' })
+    return call<TokensResponse>(`/v1/alerts/tokens?mints=${valid.map(encodeURIComponent).join(',')}`, undefined, f)
+  },
   ohlcv: (pool: string, tf: 'minute' | 'hour' | 'day' = 'hour', f?: Fetch) =>
     call<OhlcvResponse>(`/v1/alerts/ohlcv/${encodeURIComponent(pool)}?tf=${tf}`, undefined, f),
   watchlist: (message: string, signature: string, f?: Fetch) =>
