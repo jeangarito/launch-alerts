@@ -2,16 +2,29 @@ import { StyleSheet } from 'react-native'
 import type { Tone } from '@/lib/format'
 
 export const colors = {
-  bg: '#0B0F14',
-  card: '#121922',
-  cardBorder: '#1E2833',
-  text: '#E6EDF3',
-  muted: '#8B98A5',
-  accent: '#14F195',
-  accentText: '#04140C',
-  good: '#3DDC97',
-  warn: '#F5A524',
-  bad: '#FF6B6B',
+  bg: '#070A12',
+  bgTop: '#120B2E', // deep purple at the top of every screen, fading into bg
+  card: '#111827',
+  cardBorder: '#232F45',
+  text: '#F1F5FF',
+  muted: '#93A1BD',
+  accent: '#14F195', // Solana green
+  accent2: '#00D1FF', // cyan
+  purple: '#9945FF', // Solana purple
+  pink: '#FF4D9D',
+  accentText: '#03140C',
+  good: '#2CF29A',
+  warn: '#FFB020',
+  bad: '#FF4D6D',
+}
+
+/** Gradients used across the app (LinearGradient colors). */
+export const gradients = {
+  screen: [colors.bgTop, colors.bg, colors.bg] as const,
+  primary: [colors.accent, colors.accent2] as const,
+  hero: [colors.purple, '#5B2EFF', colors.accent2] as const,
+  border: [colors.purple, colors.accent2, colors.accent] as const,
+  bars: [colors.accent2, colors.accent] as const,
 }
 
 export const toneColor: Record<Tone, string> = {
@@ -19,6 +32,14 @@ export const toneColor: Record<Tone, string> = {
   warn: colors.warn,
   bad: colors.bad,
   muted: colors.muted,
+}
+
+/** Two-stop gradient per tone, for card edges and badges. */
+export const toneGradient: Record<Tone, readonly [string, string]> = {
+  good: [colors.accent, colors.accent2],
+  warn: [colors.warn, '#FF7A00'],
+  bad: [colors.bad, colors.pink],
+  muted: [colors.cardBorder, colors.cardBorder],
 }
 
 export const appStyles = StyleSheet.create({
@@ -31,40 +52,41 @@ export const appStyles = StyleSheet.create({
     backgroundColor: colors.card,
     borderColor: colors.cardBorder,
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 18,
     padding: 14,
     gap: 8,
+    overflow: 'hidden',
   },
-  title: { color: colors.text, fontSize: 22, fontWeight: '700' },
-  h2: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  title: { color: colors.text, fontSize: 24, fontWeight: '800', letterSpacing: 0.2 },
+  h2: { color: colors.text, fontSize: 16, fontWeight: '800' },
   text: { color: colors.text, fontSize: 15, lineHeight: 21 },
   muted: { color: colors.muted, fontSize: 13, lineHeight: 18 },
   mono: { color: colors.muted, fontSize: 12, fontFamily: 'monospace' },
-  big: { color: colors.text, fontSize: 20, fontWeight: '700' },
+  big: { color: colors.text, fontSize: 20, fontWeight: '800' },
   button: {
-    backgroundColor: colors.accent,
-    borderRadius: 12,
-    paddingVertical: 12,
+    borderRadius: 14,
+    paddingVertical: 13,
     paddingHorizontal: 16,
     alignItems: 'center',
   },
-  buttonText: { color: colors.accentText, fontWeight: '700', fontSize: 15 },
+  buttonText: { color: colors.accentText, fontWeight: '800', fontSize: 15 },
   buttonGhost: {
     borderColor: colors.cardBorder,
+    backgroundColor: 'rgba(255,255,255,0.04)',
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 14,
     alignItems: 'center',
   },
-  buttonGhostText: { color: colors.text, fontWeight: '600', fontSize: 14 },
+  buttonGhostText: { color: colors.text, fontWeight: '700', fontSize: 14 },
   input: {
-    backgroundColor: colors.bg,
+    backgroundColor: 'rgba(0,0,0,0.35)',
     borderColor: colors.cardBorder,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 12,
     color: colors.text,
-    padding: 10,
+    padding: 11,
     fontSize: 14,
   },
   textDanger: { color: colors.bad },

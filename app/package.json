@@ -2,7 +2,7 @@
   "name": "launch-alerts",
   "description": "Launch Alerts: pump.fun launch alerts on Solana Seeker with CoinGecko onchain data",
   "main": "./index.js",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "scripts": {
     "android": "expo run:android",
     "android:build": "expo prebuild -p android",
@@ -38,6 +38,7 @@
     "expo-font": "~58.0.10",
     "expo-haptics": "~58.0.7",
     "expo-image": "~58.0.17",
+    "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.14",
     "expo-notifications": "~58.1.9",
     "expo-router": "~58.0.27",

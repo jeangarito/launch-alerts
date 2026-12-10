@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { FlatList, Pressable, RefreshControl, Text, TextInput, View } from 'react-native'
-import { Attribution, Badge, Button, Card, ErrorBox } from '@/components/ui'
+import { Attribution, Badge, Button, Card, ErrorBox, ScreenBg } from '@/components/ui'
 import { appStyles, colors } from '@/constants/app-styles'
 import { useWatchlist } from '@/features/watchlist/watchlist-provider'
 import { isMigrated, volumeH1 } from '@/lib/alerts'
@@ -25,8 +25,8 @@ function AddToken() {
     setMsg(null)
   }
   return (
-    <Card>
-      <Text style={appStyles.h2}>Follow a token</Text>
+    <Card tone="good">
+      <Text style={[appStyles.h2, { color: colors.accent }]}>Follow a token</Text>
       <TextInput
         style={appStyles.input}
         placeholder="Paste a mint address or pump.fun link"
@@ -50,24 +50,31 @@ function AddToken() {
   )
 }
 
-function Row({ row, threshold }: { row: TokenRow; threshold: number }) {
+function Row({ row, threshold, index }: { row: TokenRow; threshold: number; index: number }) {
   const vol = volumeH1(row)
   const migrated = isMigrated(row)
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/token/[mint]', params: { mint: row.mint } })}
       accessibilityRole="button"
+      style={({ pressed }) => pressed && { transform: [{ scale: 0.98 }] }}
     >
-      <Card style={{ marginBottom: 8 }}>
+      <Card style={{ marginBottom: 8, paddingLeft: 18 }} tone={bucketTone(row.ours?.block0_bucket)} index={index}>
         <View style={appStyles.between}>
           <Text style={appStyles.h2} numberOfLines={1}>
             {row.ours?.symbol || row.market?.symbol || `${row.mint.slice(0, 4)}…${row.mint.slice(-4)}`}
           </Text>
-          <Text style={[appStyles.text, { fontWeight: '700' }]}>{usd(row.market?.price_usd)}</Text>
+          <Text style={[appStyles.text, { fontWeight: '800', color: colors.accent2 }]}>
+            {usd(row.market?.price_usd)}
+          </Text>
         </View>
         <View style={[appStyles.row, { flexWrap: 'wrap' }]}>
           <Badge tone={migrated ? 'good' : 'muted'} label={migrated ? 'On PumpSwap' : 'Bonding curve'} />
-          <Badge tone={bucketTone(row.ours?.block0_bucket)} label={bucketLabel(row.ours?.block0_bucket)} />
+          <Badge
+            tone={bucketTone(row.ours?.block0_bucket)}
+            label={bucketLabel(row.ours?.block0_bucket)}
+            pulse={row.ours?.block0_bucket === '15%+'}
+          />
         </View>
         <Text style={appStyles.muted}>
           1 h volume {usd(vol)} · alert at {usd(threshold)}
@@ -91,28 +98,30 @@ export default function WatchingScreen() {
     refetchInterval: 60_000,
   })
   return (
-    <FlatList
-      contentContainerStyle={appStyles.scroll}
-      data={watchlist.mints.length ? (q.data?.tokens ?? []) : []}
-      keyExtractor={(t) => t.mint}
-      ListHeaderComponent={
-        <View style={{ gap: 12, marginBottom: 12 }}>
-          <AddToken />
-          {q.error && !q.data ? <ErrorBox error={q.error} onRetry={() => q.refetch()} /> : null}
-        </View>
-      }
-      ListEmptyComponent={
-        watchlist.mints.length === 0 ? (
-          <Text style={appStyles.muted}>
-            Follow tokens to get a notification when they migrate or their volume crosses your alert.
-          </Text>
-        ) : undefined
-      }
-      ListFooterComponent={q.data ? <Attribution /> : undefined}
-      renderItem={({ item }) => <Row row={item} threshold={thresholdOf(item.mint)} />}
-      refreshControl={
-        <RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={colors.accent} />
-      }
-    />
+    <ScreenBg>
+      <FlatList
+        contentContainerStyle={appStyles.scroll}
+        data={watchlist.mints.length ? (q.data?.tokens ?? []) : []}
+        keyExtractor={(t) => t.mint}
+        ListHeaderComponent={
+          <View style={{ gap: 12, marginBottom: 12 }}>
+            <AddToken />
+            {q.error && !q.data ? <ErrorBox error={q.error} onRetry={() => q.refetch()} /> : null}
+          </View>
+        }
+        ListEmptyComponent={
+          watchlist.mints.length === 0 ? (
+            <Text style={appStyles.muted}>
+              Follow tokens to get a notification when they migrate or their volume crosses your alert.
+            </Text>
+          ) : undefined
+        }
+        ListFooterComponent={q.data ? <Attribution /> : undefined}
+        renderItem={({ item, index }) => <Row row={item} threshold={thresholdOf(item.mint)} index={index} />}
+        refreshControl={
+          <RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={colors.accent} />
+        }
+      />
+    </ScreenBg>
   )
 }

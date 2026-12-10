@@ -3,8 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Button, Card } from '@/components/ui'
-import { appStyles } from '@/constants/app-styles'
+import { Attribution, Button, Card, HeroCard, ScreenBg } from '@/components/ui'
+import { appStyles, colors } from '@/constants/app-styles'
 import { useWalletSync } from '@/features/watchlist/use-wallet-sync'
 import { useWatchlist } from '@/features/watchlist/watchlist-provider'
 import { alertsEnabled, checkNow, enableAlerts } from '@/lib/background'
@@ -17,15 +17,17 @@ function WalletCard() {
   const sync = useWalletSync()
   const [status, setStatus] = useState<string | null>(null)
   return (
-    <Card>
-      <Text style={appStyles.h2}>Wallet</Text>
+    <HeroCard>
+      <Text style={[appStyles.h2, { color: colors.accent2, fontSize: 18 }]}>Wallet</Text>
       <Text style={appStyles.muted}>
         Sign a message with your wallet to save your watchlist and load it on another phone. Signing is free: no
         transaction, no funds needed.
       </Text>
       {account ? (
         <View style={appStyles.stack}>
-          <Text style={appStyles.text}>Connected: {ellipsify(account.address, 6)}</Text>
+          <Text style={appStyles.text}>
+            <Text style={{ color: colors.accent }}>●</Text> Connected: {ellipsify(account.address, 6)}
+          </Text>
           <Button
             title={`Sign & save watchlist (${watchlist.mints.length})`}
             onPress={async () => setStatus(await sync.save())}
@@ -49,7 +51,7 @@ function WalletCard() {
         />
       )}
       {status ? <Text style={[appStyles.muted, appStyles.textSuccess]}>{status}</Text> : null}
-    </Card>
+    </HeroCard>
   )
 }
 
@@ -57,8 +59,8 @@ function AlertsCard() {
   const on = useQuery({ queryKey: ['alerts-enabled'], queryFn: alertsEnabled })
   const last = useQuery({ queryKey: ['last-run'], queryFn: storage.getLastRun })
   return (
-    <Card>
-      <Text style={appStyles.h2}>Alerts</Text>
+    <Card tone="warn" index={1} style={{ paddingLeft: 18 }}>
+      <Text style={[appStyles.h2, { color: colors.warn }]}>Alerts</Text>
       <Text style={appStyles.muted}>
         About every 15 minutes the phone checks your followed tokens and notifies you when one migrates or its 1-hour
         volume crosses your alert. Android may delay checks to save battery.
@@ -94,20 +96,20 @@ function AlertsCard() {
 
 export default function SettingsScreen() {
   return (
-    <ScrollView contentContainerStyle={appStyles.scroll}>
-      <WalletCard />
-      <AlertsCard />
-      <Card>
-        <Text style={appStyles.h2}>About the data</Text>
-        <Text style={appStyles.muted}>
-          Launches, block-0 buying and migrations: Jotaxiom&apos;s recorder of the pump.fun program on Solana mainnet.
-          Pools, prices, volume and liquidity: CoinGecko onchain API, fetched by our server (no API key in this app).
-          Facts, not financial advice.
-        </Text>
-        <Text style={[appStyles.muted, { fontSize: 11 }]}>
-          Market data provided by CoinGecko · coingecko.com/en/api
-        </Text>
-      </Card>
-    </ScrollView>
+    <ScreenBg>
+      <ScrollView contentContainerStyle={appStyles.scroll}>
+        <WalletCard />
+        <AlertsCard />
+        <Card index={2}>
+          <Text style={appStyles.h2}>About the data</Text>
+          <Text style={appStyles.muted}>
+            Launches, block-0 buying and migrations: Jotaxiom&apos;s recorder of the pump.fun program on Solana mainnet.
+            Pools, prices, volume and liquidity: CoinGecko onchain API, fetched by our server (no API key in this app).
+            Facts, not financial advice.
+          </Text>
+          <Attribution />
+        </Card>
+      </ScrollView>
+    </ScreenBg>
   )
 }
