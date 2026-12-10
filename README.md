@@ -14,7 +14,7 @@ Built for the CoinGecko × Superteam **"Long Tail"** hackathon, track **Seeker m
 
 | Just migrated | Token | Watching | Wallet & alerts |
 |---|---|---|---|
-| _screenshot_ | _screenshot_ | _screenshot_ | _screenshot_ |
+| _screenshot_ | _screenshot_ | _screenshot_ | ![Wallet connected with MWA, watchlist signed and saved](docs/screenshots/wallet-signed.jpg) |
 
 ## What it does
 1. **Just migrated:** pump.fun tokens that left the bonding curve for PumpSwap in the last hours, each with its block-0 badge (none / 0-5% / 5-15% / 15%+ of the supply bought by other wallets in the creation block).
@@ -43,6 +43,8 @@ The app **never holds a CoinGecko key**. It calls our backend (`server/`, free r
 - **Wallet:** Solana Mobile Wallet Adapter through `@wallet-ui/react-native-kit` (`@solana-mobile/mobile-wallet-adapter-protocol`): `authorize` on mainnet, authorization kept between launches, and **`signMessages`** to sign the watchlist message. It works with any MWA wallet: the Seeker's own wallet, Phantom or Solflare on any Android phone, so judges can test it without a Seeker.
 - **Signed watchlist:** the wallet signs a plain-text message (`Launch Alerts: save my watchlist / Wallet / Tokens / Issued`). The server checks the ed25519 signature against the wallet address, rejects messages older than 10 minutes and replays. Format in [`server/launch_alerts/watchlist.py`](server/launch_alerts/watchlist.py) and [`app/features/watchlist/message.ts`](app/features/watchlist/message.ts).
 - **Phone-native features:** background task (`expo-background-task`, Android WorkManager) + local notifications (`expo-notifications`) with no push service or Firebase; deep link from a notification to the token screen (`launchalerts://`).
+- **Tested on a real phone:** Samsung Galaxy S23 with Solflare: connect, then sign & save / sign & load the watchlist (screenshot above).
+- **If the wallet opens and comes straight back** ("association cancelled"): turn off the phone's **battery saver / power saving mode**. On Samsung it blocks the local connection between the app and the wallet. If the wallet asks you to unlock it, unlock and tap Connect again.
 - **Network:** Solana mainnet. The wallet only signs a text message (no transaction, no fees, an empty wallet works); token data is mainnet too (pump.fun program + CoinGecko onchain).
 
 ## Data from Solana (our recorder)

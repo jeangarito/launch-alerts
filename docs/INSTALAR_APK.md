@@ -24,7 +24,7 @@ Marca cada paso. Si algo falla, haz una **captura de pantalla** y anota en qué 
 | 1 | Abre la app | Ves la pestaña **Migrated** con tokens que migraron hace poco (o el texto "No migrations…") | ☐ |
 | 2 | Toca un token de la lista | Se abre su pantalla con el texto del **bloque 0** y los datos de **CoinGecko** (liquidez, volumen, gráfico) | ☐ |
 | 3 | Toca **Follow & alert me** y elige **$10k** | El botón cambia a "Stop following" | ☐ |
-| 4 | Ve a la pestaña **Wallet** y toca **Connect with Seeker** | Se abre Phantom/Solflare y te pide **conectar** | ☐ |
+| 4 | Ve a la pestaña **Wallet** y toca **Connect wallet** | Se abre Phantom/Solflare y te pide **conectar** | ☐ |
 | 5 | Acepta en la wallet | Vuelves a la app y dice **Connected: …** | ☐ |
 | 6 | Toca **Sign & save watchlist** | La wallet te muestra un **mensaje de texto** que empieza por "Launch Alerts: save my watchlist". Acepta | ☐ |
 | 7 | — | La app dice **Saved 1 token to …** | ☐ |
@@ -37,6 +37,7 @@ Marca cada paso. Si algo falla, haz una **captura de pantalla** y anota en qué 
 
 ## Si algo falla
 - **La wallet no se abre al tocar Connect:** comprueba que Phantom o Solflare están instalados y abiertos al menos una vez. Si tienes las dos, Android te deja elegir.
+- **La wallet se abre y vuelve sola ("association cancelled"):** apaga el **ahorro de energía** del teléfono (en Samsung bloquea la conexión). Si la wallet pide desbloquear, desbloquéala y toca Connect otra vez. Con Solflare funcionó a la primera en un Galaxy S23.
 - **"Could not load" en las pestañas:** la ruta `/v1/alerts` aún no está instalada en el servidor o no hay internet. Los pasos 4 a 8 (wallet) se pueden probar igual.
 - **La firma falla con "signature does not match":** captura de pantalla y me la pasas.
 - **Desinstalar:** mantén pulsado el icono → **Desinstalar**.

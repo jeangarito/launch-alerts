@@ -20,7 +20,14 @@ function WalletCard() {
     setError(null)
     task()
       .then((s) => setStatus(s ?? null))
-      .catch((e) => setError(String(e?.message ?? e)))
+      .catch((e) => {
+        const msg = String(e?.message ?? e)
+        setError(
+          /association|cancel/i.test(msg)
+            ? `${msg}. If the wallet opened and came straight back: turn off battery saver, unlock the wallet, then try again.`
+            : msg,
+        )
+      })
   }
   return (
     <HeroCard>
