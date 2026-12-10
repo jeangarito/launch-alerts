@@ -65,9 +65,10 @@ jobs:
         env:
           CI: '1'
 
+      # R8 (minify) is off: it strips the WorkManager database constructor and the app crashes at launch.
       - name: Build release APK
         working-directory: app/android
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64 -Pandroid.enableMinifyInReleaseBuilds=false
 
       - name: Name the APK
         id: apk
