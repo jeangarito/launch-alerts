@@ -1,8 +1,7 @@
-import { SeekerConnectButton } from '@solana-mobile/seeker-connect-react-native'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
-import { useSeekerWallet } from '@/components/seeker-wallet-provider'
+import { useWallet } from '@/components/wallet-provider'
 import { Attribution, Button, Card, HeroCard, ScreenBg } from '@/components/ui'
 import { appStyles, colors } from '@/constants/app-styles'
 import { useWalletSync } from '@/features/watchlist/use-wallet-sync'
@@ -12,10 +11,17 @@ import { storage } from '@/lib/storage'
 import { ellipsify } from '@/utils/ellipsify'
 
 function WalletCard() {
-  const { account, connect, disconnect } = useSeekerWallet()
+  const { account, connect, disconnect } = useWallet()
   const { watchlist } = useWatchlist()
   const sync = useWalletSync()
   const [status, setStatus] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  function run(task: () => Promise<string | void>) {
+    setError(null)
+    task()
+      .then((s) => setStatus(s ?? null))
+      .catch((e) => setError(String(e?.message ?? e)))
+  }
   return (
     <HeroCard>
       <Text style={[appStyles.h2, { color: colors.accent2, fontSize: 18 }]}>Wallet</Text>
@@ -30,27 +36,26 @@ function WalletCard() {
           </Text>
           <Button
             title={`Sign & save watchlist (${watchlist.mints.length})`}
-            onPress={async () => setStatus(await sync.save())}
+            onPress={() => run(sync.save)}
             testID="save-watchlist"
           />
-          <Button
-            ghost
-            title="Sign & load watchlist"
-            onPress={async () => setStatus(await sync.load())}
-            testID="load-watchlist"
-          />
-          <Button ghost title="Disconnect" onPress={() => disconnect()} />
+          <Button ghost title="Sign & load watchlist" onPress={() => run(sync.load)} testID="load-watchlist" />
+          <Button ghost title="Disconnect" onPress={() => run(async () => void (await disconnect()))} />
         </View>
       ) : (
-        <SeekerConnectButton
-          enabled
-          theme="dark"
-          onPress={() => connect().catch((e) => setStatus(String(e?.message ?? e)))}
-          style={{ height: 56 }}
-          testID="connect-with-seeker"
-        />
+        <View style={appStyles.stack}>
+          <Button
+            title="Connect wallet"
+            onPress={() => run(async () => `Connected: ${ellipsify((await connect()).address, 6)}`)}
+            testID="connect-wallet"
+          />
+          <Text style={appStyles.muted}>
+            Uses Solana Mobile Wallet Adapter: Seeker wallet, Phantom, Solflare or any MWA wallet on this phone.
+          </Text>
+        </View>
       )}
       {status ? <Text style={[appStyles.muted, appStyles.textSuccess]}>{status}</Text> : null}
+      {error ? <Text style={[appStyles.muted, { color: colors.bad }]}>{error}</Text> : null}
     </HeroCard>
   )
 }

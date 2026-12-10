@@ -1,4 +1,4 @@
-import { useSeekerWallet } from '@/components/seeker-wallet-provider'
+import { useWallet } from '@/components/wallet-provider'
 import { useWatchlist } from '@/features/watchlist/watchlist-provider'
 import { buildWatchlistMessage, signatureFromSignedPayload, toBase58 } from '@/features/watchlist/message'
 import { api } from '@/lib/api'
@@ -8,7 +8,7 @@ import { api } from '@/lib/api'
  * signMessages), the server checks the ed25519 signature and stores the list under that wallet. No transaction, no fees.
  */
 export function useWalletSync() {
-  const { account, signMessages } = useSeekerWallet()
+  const { account, signMessages } = useWallet()
   const { watchlist, replace } = useWatchlist()
 
   async function signed(action: 'save' | 'load') {

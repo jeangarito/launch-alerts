@@ -11,7 +11,7 @@ npm run android   # build and run on a device or emulator
 | Folder                                  | What                                                                          |
 | --------------------------------------- | ----------------------------------------------------------------------------- |
 | `app/`                                  | screens (expo-router): Just migrated, Watching, Wallet & alerts, token detail |
-| `components/seeker-wallet-provider.tsx` | Seeker Connect / Mobile Wallet Adapter (from the template)                    |
+| `components/wallet-provider.tsx`        | Mobile Wallet Adapter (`@wallet-ui/react-native-kit`): connect + sign       |
 | `features/watchlist/`                   | local watchlist, signed save/load message                                     |
 | `lib/alerts.ts`                         | alert rules (migration, volume crossing, cooldown), pure and tested           |
 | `lib/background.ts`                     | background task + local notifications                                         |
