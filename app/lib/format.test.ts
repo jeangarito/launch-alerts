@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { extractMint } from '@/lib/api'
-import { block0Sentence, pct, usd } from '@/lib/format'
+import { block0Sentence, launchBadge, pct, usd } from '@/lib/format'
 
 const M = '7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr'
 const ctx = {
@@ -55,5 +55,32 @@ describe('format', () => {
     expect(extractMint(`https://www.geckoterminal.com/solana/tokens/${M}?x=1`)).toBe(M)
     expect(extractMint(`  ${M} `)).toBe(M)
     expect(extractMint('hello')).toBeNull()
+  })
+})
+
+describe('launchBadge', () => {
+  const base = {
+    symbol: 'X',
+    created: '2026-12-10T23:27:22Z',
+    migrated_at: '2026-12-10T23:27:25Z',
+    block0_bucket: null,
+  }
+  it('uses the measured bucket', () => {
+    expect(launchBadge({ ...base, block0_bucket: '15%+' })).toEqual({
+      label: 'Sniped 15%+ in block 0',
+      tone: 'bad',
+      pulse: true,
+    })
+  })
+  it('flags a curve bought out right after launch', () => {
+    expect(launchBadge(base).label).toBe('Curve bought out 3s after launch')
+    expect(launchBadge(base).tone).toBe('bad')
+  })
+  it('says not measured yet for a normal recent launch', () => {
+    expect(launchBadge({ ...base, created: '2026-12-10T23:21:44Z' }).label).toBe('Block 0: not measured yet')
+  })
+  it('says not recorded when we have no facts', () => {
+    expect(launchBadge({}).label).toBe('Launch not recorded by us')
+    expect(launchBadge(null).label).toBe('Launch not recorded by us')
   })
 })

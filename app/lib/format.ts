@@ -41,12 +41,34 @@ export function bucketLabel(b: Block0Bucket | null | undefined): string {
   return `Sniped ${b} in block 0`
 }
 
+/** Seconds from creation to migration when both are known, else null. */
+export function curveSeconds(f: Partial<OurFacts> | null | undefined): number | null {
+  if (!f?.created || !f.migrated_at) return null
+  const s = (Date.parse(f.migrated_at) - Date.parse(f.created)) / 1000
+  return Number.isFinite(s) && s >= 0 ? s : null
+}
+
+/** The launch badge for a token: block-0 bucket when measured, otherwise say why it is not. */
+export function launchBadge(f: Partial<OurFacts> | null | undefined): { label: string; tone: Tone; pulse: boolean } {
+  const b = f?.block0_bucket
+  if (b) return { label: bucketLabel(b), tone: bucketTone(b), pulse: b === '15%+' }
+  if (!f || (!f.created && !f.symbol)) return { label: 'Launch not recorded by us', tone: 'muted', pulse: false }
+  const s = curveSeconds(f)
+  if (s !== null && s <= 60)
+    return { label: `Curve bought out ${Math.max(1, Math.round(s))}s after launch`, tone: 'bad', pulse: true }
+  return { label: 'Block 0: not measured yet', tone: 'muted', pulse: false }
+}
+
 /** Plain-words explanation of block 0 for one token, with the measured survival rates when the server has them. */
 export function block0Sentence(ours: OurFacts | null, ctx: SurvivalContext | null): string {
   if (!ours) return 'Our recorder has not seen this token (it may be older than our data or not a pump.fun launch).'
   const b = ours.block0_bucket
   if (!b || ours.block0_others_pct === null) {
-    return 'Block 0 is unknown: our recorder did not see this token being created.'
+    const s = curveSeconds(ours)
+    if (s !== null && s <= 60)
+      return `The whole bonding curve was bought ${Math.max(1, Math.round(s))} seconds after launch, so it migrated almost at once: a launch bought out by a few wallets, not by the public.`
+    if (!ours.created) return 'Block 0 is unknown: our recorder did not see this token being created.'
+    return 'Block 0 is not measured yet for this token (our numbers are written about 20 minutes after creation).'
   }
   const p = ours.block0_others_pct
   const head =

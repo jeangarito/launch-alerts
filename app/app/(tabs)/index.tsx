@@ -1,12 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { router } from 'expo-router'
+import { useEffect, useState } from 'react'
 import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native'
 import { Badge, Card, CountUp, ErrorBox, HeroCard, Loading, ScreenBg, Wordmark } from '@/components/ui'
 import { appStyles, colors } from '@/constants/app-styles'
 import { api, MigrationRow, SurvivalContext } from '@/lib/api'
-import { ago, bucketLabel, bucketTone } from '@/lib/format'
+import { ago, launchBadge } from '@/lib/format'
 
 const pctFmt = (n: number | null) => (n == null ? '—' : `${n.toFixed(1)}%`)
+
+const LIMIT = 50
 
 function Header({ ctx, count }: { ctx: SurvivalContext | null; count: number }) {
   const sniped = ctx?.by_bucket?.['15%+']?.alive_pct
@@ -42,30 +45,32 @@ function Header({ ctx, count }: { ctx: SurvivalContext | null; count: number }) 
       ) : null}
       {count > 0 ? (
         <Text style={[appStyles.h2, { marginTop: 4 }]}>
-          <Text style={{ color: colors.accent }}>●</Text> {count} migrated in the last 6 h
+          <Text style={{ color: colors.accent }}>●</Text>{' '}
+          {count >= LIMIT ? `Latest ${count} migrations` : `${count} migrated in the last 6 h`}
         </Text>
       ) : null}
     </View>
   )
 }
 
-function Row({ t, index }: { t: MigrationRow; index: number }) {
-  const tone = bucketTone(t.block0_bucket)
+// `now` is a prop on purpose: rows are memoized, so a Date.now() inside would freeze the "ago" text.
+function Row({ t, index, now }: { t: MigrationRow; index: number; now: number }) {
+  const badge = launchBadge(t)
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/token/[mint]', params: { mint: t.mint } })}
       accessibilityRole="button"
       style={({ pressed }) => pressed && { transform: [{ scale: 0.98 }] }}
     >
-      <Card style={{ marginBottom: 8, paddingLeft: 18 }} tone={tone} index={index}>
+      <Card style={{ marginBottom: 8, paddingLeft: 18 }} tone={badge.tone} index={index}>
         <View style={appStyles.between}>
           <Text style={[appStyles.h2, { fontSize: 17 }]} numberOfLines={1}>
             {t.symbol || `${t.mint.slice(0, 4)}…${t.mint.slice(-4)}`}
           </Text>
-          <Text style={appStyles.muted}>{ago(t.migrated_at)}</Text>
+          <Text style={appStyles.muted}>{t.migrated_at ? ago(t.migrated_at, now) : ''}</Text>
         </View>
         <View style={appStyles.row}>
-          <Badge tone={tone} label={bucketLabel(t.block0_bucket)} pulse={t.block0_bucket === '15%+'} />
+          <Badge tone={badge.tone} label={badge.label} pulse={badge.pulse} />
           {t.sol_curve === false ? <Badge tone="muted" label="non-SOL curve" /> : null}
         </View>
       </Card>
@@ -75,6 +80,11 @@ function Row({ t, index }: { t: MigrationRow; index: number }) {
 
 export default function MigratedScreen() {
   const q = useQuery({ queryKey: ['migrations'], queryFn: () => api.migrations(6), refetchInterval: 60_000 })
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 10_000)
+    return () => clearInterval(id)
+  }, [])
   if (q.isLoading)
     return (
       <ScreenBg>
@@ -98,7 +108,8 @@ export default function MigratedScreen() {
         keyExtractor={(t) => t.mint}
         ListHeaderComponent={<Header ctx={q.data?.context ?? null} count={tokens.length} />}
         ListEmptyComponent={<Text style={appStyles.muted}>No migrations in the last 6 hours.</Text>}
-        renderItem={({ item, index }) => <Row t={item} index={index} />}
+        extraData={now}
+        renderItem={({ item, index }) => <Row t={item} index={index} now={now} />}
         refreshControl={
           <RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={colors.accent} />
         }

@@ -8,7 +8,7 @@ import { appStyles, colors } from '@/constants/app-styles'
 import { useWatchlist } from '@/features/watchlist/watchlist-provider'
 import { isMigrated, volumeH1 } from '@/lib/alerts'
 import { api, extractMint, TokenRow } from '@/lib/api'
-import { bucketLabel, bucketTone, usd } from '@/lib/format'
+import { launchBadge, usd } from '@/lib/format'
 
 function AddToken() {
   const { follow } = useWatchlist()
@@ -53,13 +53,14 @@ function AddToken() {
 function Row({ row, threshold, index }: { row: TokenRow; threshold: number; index: number }) {
   const vol = volumeH1(row)
   const migrated = isMigrated(row)
+  const badge = launchBadge(row.ours)
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/token/[mint]', params: { mint: row.mint } })}
       accessibilityRole="button"
       style={({ pressed }) => pressed && { transform: [{ scale: 0.98 }] }}
     >
-      <Card style={{ marginBottom: 8, paddingLeft: 18 }} tone={bucketTone(row.ours?.block0_bucket)} index={index}>
+      <Card style={{ marginBottom: 8, paddingLeft: 18 }} tone={badge.tone} index={index}>
         <View style={appStyles.between}>
           <Text style={appStyles.h2} numberOfLines={1}>
             {row.ours?.symbol || row.market?.symbol || `${row.mint.slice(0, 4)}…${row.mint.slice(-4)}`}
@@ -70,11 +71,7 @@ function Row({ row, threshold, index }: { row: TokenRow; threshold: number; inde
         </View>
         <View style={[appStyles.row, { flexWrap: 'wrap' }]}>
           <Badge tone={migrated ? 'good' : 'muted'} label={migrated ? 'On PumpSwap' : 'Bonding curve'} />
-          <Badge
-            tone={bucketTone(row.ours?.block0_bucket)}
-            label={bucketLabel(row.ours?.block0_bucket)}
-            pulse={row.ours?.block0_bucket === '15%+'}
-          />
+          <Badge tone={badge.tone} label={badge.label} pulse={badge.pulse} />
         </View>
         <Text style={appStyles.muted}>
           1 h volume {usd(vol)} · alert at {usd(threshold)}

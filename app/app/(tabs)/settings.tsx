@@ -70,6 +70,11 @@ function WalletCard() {
 function AlertsCard() {
   const on = useQuery({ queryKey: ['alerts-enabled'], queryFn: alertsEnabled })
   const last = useQuery({ queryKey: ['last-run'], queryFn: storage.getLastRun })
+  const [error, setError] = useState<string | null>(null)
+  function run(task: () => Promise<void>) {
+    setError(null)
+    task().catch((e) => setError(String(e?.message ?? e)))
+  }
   return (
     <Card tone="warn" index={1} style={{ paddingLeft: 18 }}>
       <Text style={[appStyles.h2, { color: colors.warn }]}>Alerts</Text>
@@ -82,20 +87,28 @@ function AlertsCard() {
       ) : (
         <Button
           title="Turn on alerts"
-          onPress={async () => {
-            if (!(await enableAlerts())) throw new Error('Notifications are blocked: allow them in Android settings')
-            await on.refetch()
-          }}
+          onPress={() =>
+            run(async () => {
+              if (!(await enableAlerts())) throw new Error('Notifications are blocked: allow them in Android settings')
+              await on.refetch()
+            })
+          }
         />
       )}
       <Button
         ghost
         title="Check now"
-        onPress={async () => {
-          await checkNow()
-          await last.refetch()
-        }}
+        onPress={() =>
+          run(async () => {
+            try {
+              await checkNow()
+            } finally {
+              await last.refetch()
+            }
+          })
+        }
       />
+      {error ? <Text style={[appStyles.muted, { color: colors.bad }]}>{error}</Text> : null}
       {last.data ? (
         <Text style={appStyles.muted}>
           Last check {new Date(last.data.at).toLocaleTimeString()} ·{' '}

@@ -7,7 +7,7 @@ import { appStyles, colors } from '@/constants/app-styles'
 import { useWatchlist } from '@/features/watchlist/watchlist-provider'
 import { isMigrated } from '@/lib/alerts'
 import { api, isMint, Pool } from '@/lib/api'
-import { ago, block0Sentence, bucketLabel, bucketTone, pct, poolSentence, usd } from '@/lib/format'
+import { ago, block0Sentence, launchBadge, pct, poolSentence, usd } from '@/lib/format'
 
 const PRESETS = [1_000, 10_000, 50_000, 250_000]
 const TFS = [
@@ -56,6 +56,7 @@ function Chart({ pool }: { pool: Pool }) {
 function FollowCard({ mint }: { mint: string }) {
   const { isFollowed, follow, unfollow, thresholdOf, setThreshold } = useWatchlist()
   const followed = isFollowed(mint)
+  const [error, setError] = useState<string | null>(null)
   return (
     <Card index={4} tone="warn" style={{ paddingLeft: 18 }}>
       <Text style={[appStyles.h2, { color: colors.warn }]}>Alerts for this token</Text>
@@ -79,8 +80,13 @@ function FollowCard({ mint }: { mint: string }) {
           <Button ghost title="Stop following" onPress={() => unfollow(mint)} />
         </View>
       ) : (
-        <Button title="Follow & alert me" onPress={() => follow(mint)} testID="follow" />
+        <Button
+          title="Follow & alert me"
+          onPress={() => follow(mint).catch((e) => setError(String(e?.message ?? e)))}
+          testID="follow"
+        />
       )}
+      {error ? <Text style={[appStyles.muted, { color: colors.bad }]}>{error}</Text> : null}
     </Card>
   )
 }
@@ -114,8 +120,17 @@ export default function TokenScreen() {
         </View>
       </ScreenBg>
     )
-  const row = q.data!.tokens[0]
+  const row = q.data?.tokens.find((t) => t.mint === mint) ?? q.data?.tokens[0]
+  if (!row)
+    return (
+      <ScreenBg>
+        <View style={appStyles.scroll}>
+          <ErrorBox error={new Error('No data for this token right now')} onRetry={() => q.refetch()} />
+        </View>
+      </ScreenBg>
+    )
   const m = row.market
+  const badge = launchBadge(row.ours)
   const pool = m?.pumpswap_pool ?? m?.main_pool ?? null
   const name = row.ours?.symbol || m?.symbol || `${mint.slice(0, 4)}…${mint.slice(-4)}`
   return (
@@ -132,15 +147,11 @@ export default function TokenScreen() {
               tone={isMigrated(row) ? 'good' : 'muted'}
               label={isMigrated(row) ? 'On PumpSwap' : 'Bonding curve'}
             />
-            <Badge
-              tone={bucketTone(row.ours?.block0_bucket)}
-              label={bucketLabel(row.ours?.block0_bucket)}
-              pulse={row.ours?.block0_bucket === '15%+'}
-            />
+            <Badge tone={badge.tone} label={badge.label} pulse={badge.pulse} />
           </View>
         </View>
 
-        <Card tone={bucketTone(row.ours?.block0_bucket)} index={1} style={{ paddingLeft: 18 }}>
+        <Card tone={badge.tone} index={1} style={{ paddingLeft: 18 }}>
           <Text style={[appStyles.h2, { color: colors.purple }]}>Launch · our on-chain recorder</Text>
           <Text style={appStyles.text}>{block0Sentence(row.ours, q.data!.context)}</Text>
           {row.ours ? (
