@@ -9,7 +9,7 @@ Built for the CoinGecko × Superteam **"Long Tail"** hackathon, track **Seeker m
 > Paper only: the app never sends a transaction and never touches funds. The wallet signs a readable text message to save your watchlist, nothing else. Facts, not financial advice.
 
 - **APK:** [Release v0.2.2](https://github.com/jeangarito/launch-alerts/releases/tag/v0.2.2) (`launch-alerts-v0.2.2.apk`)
-- **Demo video (≤ 3 min):** _link goes here_
+- **Demo video (≤ 3 min):** [watch on X](https://x.com/Jinox51/status/2131234527288709402) (2 min, recorded on a Samsung Galaxy S23)
 - **Backend:** `https://launchalerts.duckdns.org/v1/alerts/health` (same server also as `5.222.6.238.sslip.io`; the app falls back to it)
 
 | Just migrated | Token | Watching | Wallet & alerts |
