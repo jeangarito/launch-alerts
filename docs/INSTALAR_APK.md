@@ -10,7 +10,7 @@ Tiempo: unos 15 minutos. No necesitas computadora ni dinero.
 - **Datos o WiFi** encendidos.
 
 ## 1. Descargar e instalar el APK
-1. En el móvil abre el enlace del APK que te pasé (la "Release" del repo en GitHub) y toca `launch-alerts-v0.2.0.apk` para bajarlo.
+1. En el móvil abre el enlace del APK que te pasé (la "Release" del repo en GitHub) y toca `launch-alerts-v0.2.1.apk` para bajarlo.
 2. Ábrelo desde la notificación de descarga o desde **Archivos → Descargas**.
 3. Android te dirá que no permite instalar apps de este origen: toca **Configuración**, activa **Permitir de esta fuente** y vuelve atrás.
 4. Toca **Instalar**. Si sale **Play Protect** diciendo que es una app desconocida, toca **Más detalles → Instalar de todas formas**. Es normal: la app no viene de Google Play.

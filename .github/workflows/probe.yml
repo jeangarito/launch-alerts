@@ -33,5 +33,9 @@ jobs:
               print(x['mint'][:6], (x.get('symbol') or '')[:10].ljust(10), 'mig', x.get('migrated_at'), 'age_s', int(now - m) if m else None,
                     'created', x.get('created'), 'b0', x.get('block0_others_pct'), x.get('block0_bucket'), 'sol', x.get('sol_curve'))
           PY
-      - name: Health
-        run: curl -sS --max-time 30 https://5.222.6.238.sslip.io/v1/alerts/health; echo
+      - name: Health on both server names
+        run: |
+          for h in launchalerts.duckdns.org 5.222.6.238.sslip.io; do
+            echo "== $h"; getent hosts "$h" || echo "DNS: does not resolve"
+            curl -sS --max-time 20 "https://$h/v1/alerts/health" || echo " -> FAILED"; echo
+          done

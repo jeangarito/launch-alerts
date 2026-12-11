@@ -2,7 +2,7 @@
   "name": "launch-alerts",
   "description": "Launch Alerts: pump.fun launch alerts on Solana Seeker with CoinGecko onchain data",
   "main": "./index.js",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "scripts": {
     "android": "expo run:android",
     "android:build": "expo prebuild -p android",

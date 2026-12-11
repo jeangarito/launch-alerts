@@ -101,11 +101,32 @@ export class ApiError extends Error {
 
 type Fetch = typeof fetch
 
+// The host that answered last: try it first next time.
+let preferred = 0
+
+/** Tries each server name in turn when the request cannot reach it (DNS, TLS, no connection); HTTP errors are final. */
 async function call<T>(path: string, init?: RequestInit, fetchImpl: Fetch = fetch): Promise<T> {
+  const urls = AppConfig.apiUrls
+  let lastError: unknown
+  for (let k = 0; k < urls.length; k++) {
+    const i = (preferred + k) % urls.length
+    try {
+      const out = await callOne<T>(urls[i], path, init, fetchImpl)
+      preferred = i
+      return out
+    } catch (e) {
+      if (e instanceof ApiError) throw e
+      lastError = e
+    }
+  }
+  throw lastError
+}
+
+async function callOne<T>(base: string, path: string, init: RequestInit | undefined, fetchImpl: Fetch): Promise<T> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 15_000)
   try {
-    const res = await fetchImpl(`${AppConfig.apiUrl}${path}`, {
+    const res = await fetchImpl(`${base}${path}`, {
       ...init,
       headers: { accept: 'application/json', ...(init?.body ? { 'content-type': 'application/json' } : {}) },
       signal: controller.signal,
