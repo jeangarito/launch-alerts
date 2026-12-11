@@ -104,22 +104,35 @@ type Fetch = typeof fetch
 // The host that answered last: try it first next time.
 let preferred = 0
 
-/** Tries each server name in turn when the request cannot reach it (DNS, TLS, no connection); HTTP errors are final. */
+const ROUNDS = 2
+const RETRY_DELAY_MS = 1500
+
+/**
+ * Tries each server name in turn when the request cannot reach it (DNS, TLS, no connection), then all of them once more after
+ * a short pause: right after the wallet hands control back, Android can refuse the app's first network call. HTTP errors are
+ * final (the server answered).
+ */
 async function call<T>(path: string, init?: RequestInit, fetchImpl: Fetch = fetch): Promise<T> {
   const urls = AppConfig.apiUrls
-  let lastError: unknown
-  for (let k = 0; k < urls.length; k++) {
-    const i = (preferred + k) % urls.length
-    try {
-      const out = await callOne<T>(urls[i], path, init, fetchImpl)
-      preferred = i
-      return out
-    } catch (e) {
-      if (e instanceof ApiError) throw e
-      lastError = e
+  let firstError: unknown
+  for (let round = 0; round < ROUNDS; round++) {
+    if (round > 0) await new Promise((r) => setTimeout(r, RETRY_DELAY_MS))
+    for (let k = 0; k < urls.length; k++) {
+      const i = (preferred + k) % urls.length
+      try {
+        const out = await callOne<T>(urls[i], path, init, fetchImpl)
+        preferred = i
+        return out
+      } catch (e) {
+        if (e instanceof ApiError) throw e
+        firstError ??= e
+      }
     }
   }
-  throw lastError
+  const why = firstError instanceof Error ? firstError.message : String(firstError)
+  throw new Error(
+    `Could not reach the server. Check the internet connection (and Private DNS in Android settings). ${why}`,
+  )
 }
 
 async function callOne<T>(base: string, path: string, init: RequestInit | undefined, fetchImpl: Fetch): Promise<T> {

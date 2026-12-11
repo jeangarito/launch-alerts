@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native'
@@ -6,7 +6,7 @@ import { Attribution, Badge, Button, Card, ErrorBox, Loading, ScreenBg, Stat, Vo
 import { appStyles, colors } from '@/constants/app-styles'
 import { useWatchlist } from '@/features/watchlist/watchlist-provider'
 import { isMigrated } from '@/lib/alerts'
-import { api, isMint, Pool } from '@/lib/api'
+import { api, isMint, MigrationRow, MigrationsResponse, OurFacts, Pool } from '@/lib/api'
 import { ago, block0Sentence, launchBadge, pct, poolSentence, usd } from '@/lib/format'
 
 const PRESETS = [1_000, 10_000, 50_000, 250_000]
@@ -91,9 +91,27 @@ function FollowCard({ mint }: { mint: string }) {
   )
 }
 
+function factsFromList(t: MigrationRow): OurFacts {
+  return {
+    symbol: t.symbol ?? null,
+    name: t.name ?? null,
+    creator: t.creator ?? null,
+    created: t.created ?? null,
+    sol_curve: t.sol_curve ?? null,
+    block0_others_pct: t.block0_others_pct ?? null,
+    block0_bucket: t.block0_bucket ?? null,
+    migrated: true,
+    migrated_at: t.migrated_at ?? null,
+  }
+}
+
 export default function TokenScreen() {
   const { mint } = useLocalSearchParams<{ mint: string }>()
   const ok = typeof mint === 'string' && isMint(mint)
+  // The same token as seen in the "Just migrated" list a moment ago, if the token request has no launch facts for it.
+  const listed = useQueryClient()
+    .getQueryData<MigrationsResponse>(['migrations'])
+    ?.tokens.find((t) => t.mint === mint)
   const q = useQuery({
     queryKey: ['tokens', [mint]],
     queryFn: () => api.tokens([mint!]),
@@ -120,7 +138,8 @@ export default function TokenScreen() {
         </View>
       </ScreenBg>
     )
-  const row = q.data?.tokens.find((t) => t.mint === mint) ?? q.data?.tokens[0]
+  const fetched = q.data?.tokens.find((t) => t.mint === mint) ?? q.data?.tokens[0]
+  const row = fetched && !fetched.ours && listed?.created ? { ...fetched, ours: factsFromList(listed) } : fetched
   if (!row)
     return (
       <ScreenBg>

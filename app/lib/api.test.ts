@@ -28,3 +28,15 @@ describe('server fallback', () => {
     expect(calls).toBe(1)
   })
 })
+
+describe('server unreachable', () => {
+  it('tries every server name twice, then explains', async () => {
+    let calls = 0
+    const f = (async () => {
+      calls++
+      throw new TypeError('Unable to resolve host')
+    }) as unknown as typeof fetch
+    await expect(api.tokens([M], f)).rejects.toThrow(/Could not reach the server.*Unable to resolve host/)
+    expect(calls).toBe(4)
+  })
+})

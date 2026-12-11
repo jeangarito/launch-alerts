@@ -12,7 +12,7 @@ pump.fun launch alerts on your Solana phone: get notified when a token you follo
 <https://github.com/jeangarito/launch-alerts>
 
 **APK link**
-<https://github.com/jeangarito/launch-alerts/releases/tag/v0.2.1>
+<https://github.com/jeangarito/launch-alerts/releases/tag/v0.2.2>
 
 **Demo video**
 <YouTube / Loom link>

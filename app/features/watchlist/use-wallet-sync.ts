@@ -1,7 +1,22 @@
 import { useWallet } from '@/components/wallet-provider'
 import { useWatchlist } from '@/features/watchlist/watchlist-provider'
 import { buildWatchlistMessage, signatureFromSignedPayload, toBase58 } from '@/features/watchlist/message'
+import { AppState } from 'react-native'
 import { api } from '@/lib/api'
+
+/** After the wallet returns, wait (up to 5 s) until the app is in the foreground again before using the network. */
+function untilActive(maxMs = 5000): Promise<void> {
+  if (AppState.currentState === 'active') return Promise.resolve()
+  return new Promise((resolve) => {
+    const timer = setTimeout(done, maxMs)
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && done())
+    function done() {
+      clearTimeout(timer)
+      sub.remove()
+      resolve()
+    }
+  })
+}
 
 /**
  * Save / load the watchlist with the connected wallet: the wallet signs a readable text message (Mobile Wallet Adapter
@@ -16,6 +31,7 @@ export function useWalletSync() {
     const message = buildWatchlistMessage(action, account.address, watchlist.mints)
     const bytes = new TextEncoder().encode(message)
     const payload = await signMessages(bytes)
+    await untilActive()
     return { message, signature: toBase58(signatureFromSignedPayload(payload, bytes)) }
   }
 
