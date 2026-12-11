@@ -14,7 +14,7 @@ Built for the CoinGecko × Superteam **"Long Tail"** hackathon, track **Seeker m
 
 | Just migrated | Token | Watching | Wallet & alerts |
 |---|---|---|---|
-| _screenshot_ | _screenshot_ | _screenshot_ | ![Wallet connected with MWA, watchlist signed and saved](docs/screenshots/wallet-signed.jpg) |
+| ![Just migrated list with block-0 badges](docs/screenshots/migrated-list.jpg) | ![Token screen: launch facts and CoinGecko pool data](docs/screenshots/token-screen.jpg) | ![Watching: followed token with alert level](docs/screenshots/watching.jpg) | ![Wallet connected with MWA, watchlist signed and saved](docs/screenshots/wallet-signed.jpg) |
 
 ## What it does
 1. **Just migrated:** pump.fun tokens that left the bonding curve for PumpSwap in the last hours, each with its block-0 badge (none / 0-5% / 5-15% / 15%+ of the supply bought by other wallets in the creation block).
